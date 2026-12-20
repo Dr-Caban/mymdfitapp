@@ -42,6 +42,26 @@ class MainActivity : AppCompatActivity() {
         if (granted) Push.refreshToken(this)
     }
 
+    // Camera and microphone for mymdfit.com: the page's request waits here while Android asks the member
+    private var pendingMedia: PermissionRequest? = null
+    private val askMedia = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+        pendingMedia?.let { grantAllowed(it) }; pendingMedia = null
+    }
+
+    private fun androidPermFor(resource: String) = when (resource) {
+        PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Manifest.permission.CAMERA
+        PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Manifest.permission.RECORD_AUDIO
+        else -> null
+    }
+
+    private fun has(perm: String) = ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED
+
+    // grants only what the member has allowed; denies when nothing was
+    private fun grantAllowed(request: PermissionRequest) {
+        val ok = request.resources.filter { r -> androidPermFor(r)?.let { has(it) } == true }.toTypedArray()
+        if (ok.isEmpty()) request.deny() else request.grant(ok)
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { keepSplash }
@@ -195,6 +215,16 @@ class MainActivity : AppCompatActivity() {
             if (isSite(url)) view.loadUrl(href) else openOutside(url)
             return false
         }
+        override fun onPermissionRequest(request: PermissionRequest) {
+            runOnUiThread {
+                if (!isSite(request.origin)) { request.deny(); return@runOnUiThread }
+                val need = request.resources.mapNotNull { androidPermFor(it) }.filterNot { has(it) }
+                if (need.isEmpty()) { grantAllowed(request); return@runOnUiThread }
+                pendingMedia?.deny(); pendingMedia = request
+                askMedia.launch(need.toTypedArray())
+            }
+        }
+        override fun onPermissionRequestCanceled(request: PermissionRequest) { if (pendingMedia == request) pendingMedia = null }
         override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
             AlertDialog.Builder(this@MainActivity).setMessage(message).setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
                 .setOnCancelListener { result.confirm() }.show(); return true

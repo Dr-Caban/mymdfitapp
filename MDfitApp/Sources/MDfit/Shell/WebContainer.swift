@@ -125,6 +125,20 @@ struct WebContainer: UIViewRepresentable {
             return nil
         }
 
+        // MARK: camera and microphone for mymdfit.com (MD Fit Intelligence rep counting, talking to Solomon).
+        // iOS asks the member once, with the Info.plist wording; after that the site does not ask again.
+        // Any other site that loads in this view is refused.
+
+        func webView(
+            _ webView: WKWebView,
+            requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+            initiatedByFrame frame: WKFrameInfo,
+            type: WKMediaCaptureType,
+            decisionHandler: @escaping (WKPermissionDecision) -> Void
+        ) {
+            decisionHandler(AppModel.siteHosts.contains(origin.host.lowercased()) ? .grant : .deny)
+        }
+
         // MARK: alert / confirm / prompt as native dialogs (the site uses confirm() before deleting things)
 
         func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async {

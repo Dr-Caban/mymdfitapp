@@ -57,6 +57,12 @@
 	<string>MD Fit reads your workouts, heart rate, steps and active energy from Apple Health so your progress, streaks and workout stats stay accurate. Your health data stays on your device and is never sold or used for advertising.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>MD Fit saves the workouts you finish in the app to Apple Health, so all your training is in one place.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>MD Fit Intelligence uses your camera to count your reps and check your form while you train. The video stays on your phone and is never recorded or uploaded.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MD Fit uses your microphone so you can talk to Solomon instead of typing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>MD Fit turns what you say to Solomon into text so it can answer you.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>MD Fit sends notifications to remind you about upcoming workouts, events, and to help maintain your fitness streak.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
