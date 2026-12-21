@@ -1,0 +1,3 @@
+MD Fit Intelligence now works inside the app: turn it on during any workout and your camera counts your reps, shows your joint angles and checks your range, on every exercise. The video stays on your phone.
+
+Also new: a search button beside the bottom bar with Ask Solomon, insights on your home screen built from your own pain check-ins, programs and workouts, and a body view that lights up what you're working on.
