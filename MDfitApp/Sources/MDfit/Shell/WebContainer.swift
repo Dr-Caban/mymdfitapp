@@ -15,7 +15,10 @@ struct WebContainer: UIViewRepresentable {
         config.mediaTypesRequiringUserActionForPlayback = []     // the workout player auto-advances to the next clip
         config.websiteDataStore = .default()                     // keeps the login across launches
         // A normal Safari user agent (the site's bot filter blocks unknown clients) plus an app marker
-        config.applicationNameForUserAgent = "Version/18.0 Mobile/15E148 Safari/604.1 MDFitApp-iOS/1.0"
+        // MDFitApp-iOS/<version> carries the app's own version, so the site can tell a build from before the camera
+        // (1.0) from one with it, and ask the member to update instead of pointing them at Safari
+        let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        config.applicationNameForUserAgent = "Version/18.0 Mobile/15E148 Safari/604.1 MDFitApp-iOS/\(appVersion)"
 
         let content = WKUserContentController()
         content.addUserScript(WKUserScript(source: BridgeScript.source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
